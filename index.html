@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAWPLAY — Premium Pet Toys</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF8F0;
+    --ink: #1A1008;
+    --orange: #FF5C00;
+    --yellow: #FFD234;
+    --mint: #00C9A7;
+    --pink: #FF6B9D;
+    --blue: #4A90E2;
+    --card-bg: #FFFFFF;
+    --border: #E8DDD0;
+    --radius: 20px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 20px; height: 20px;
+    background: var(--orange);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, background 0.2s, width 0.2s, height 0.2s;
+    mix-blend-mode: multiply;
+  }
+  .cursor.hovered { width: 40px; height: 40px; background: var(--yellow); }
+
+  /* Noise overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9998;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 40px;
+    background: rgba(255,248,240,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1.5px solid var(--border);
+  }
+  .logo {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: -1px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .logo span { color: var(--orange); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+    opacity: 0.7;
+  }
+  .nav-links a:hover { color: var(--orange); opacity: 1; }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .cart-btn {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: none;
+    display: flex; align-items: center; gap: 8px;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .cart-btn:hover { background: var(--orange); transform: scale(1.05); }
+  .cart-count {
+    background: var(--yellow);
+    color: var(--ink);
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding-top: 80px;
+    overflow: hidden;
+    position: relative;
+  }
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 60px 80px 60px;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--yellow);
+    color: var(--ink);
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    width: fit-content;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-title {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: clamp(42px, 5vw, 72px);
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero-title .accent { color: var(--orange); }
+  .hero-title .line2 { display: block; }
+  .hero-sub {
+    font-size: 17px;
+    color: #7A6958;
+    line-height: 1.6;
+    max-width: 400px;
+    margin-bottom: 40px;
+    font-weight: 300;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; animation: fadeUp 0.6s 0.3s ease both; }
+  .btn-primary {
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 16px 36px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(255,92,0,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,92,0,0.4); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 16px 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--ink); background: var(--ink); color: #fff; }
+
+  .hero-stats {
+    display: flex; gap: 40px; margin-top: 56px;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+  .stat-item { }
+  .stat-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .stat-label { font-size: 13px; color: #9A8878; margin-top: 2px; }
+
+  .hero-right {
+    background: linear-gradient(135deg, #FFE8D6 0%, #FFD0A8 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-blob {
+    position: absolute;
+    width: 500px; height: 500px;
+    background: var(--yellow);
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    opacity: 0.4;
+    animation: blob 8s ease-in-out infinite;
+  }
+  .hero-emoji-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(3, 120px);
+    grid-template-rows: repeat(3, 120px);
+    gap: 16px;
+  }
+  .emoji-card {
+    background: #fff;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease;
+    animation: float 3s ease-in-out infinite;
+  }
+  .emoji-card:nth-child(2) { animation-delay: 0.5s; }
+  .emoji-card:nth-child(3) { animation-delay: 1s; }
+  .emoji-card:nth-child(4) { animation-delay: 1.5s; }
+  .emoji-card:nth-child(5) { background: var(--orange); font-size: 50px; animation-delay: 0.2s; }
+  .emoji-card:nth-child(6) { animation-delay: 0.8s; }
+  .emoji-card:nth-child(7) { animation-delay: 1.2s; }
+  .emoji-card:nth-child(8) { animation-delay: 0.3s; }
+  .emoji-card:nth-child(9) { animation-delay: 1.7s; }
+  .emoji-card:hover { transform: scale(1.08) rotate(-3deg); }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    background: var(--orange);
+    color: #fff;
+    padding: 14px 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .marquee-inner {
+    display: inline-flex;
+    animation: marquee 20s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0 40px;
+  }
+  .marquee-dot { color: var(--yellow); }
+
+  /* CATEGORIES */
+  .section { padding: 100px 60px; }
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(28px, 3vw, 44px);
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 48px;
+  }
+
+  .cats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+  .cat-card {
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    cursor: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    position: relative;
+    overflow: hidden;
+    min-height: 200px;
+  }
+  .cat-card::before {
+    content: '';
+    position: absolute;
+    bottom: -20px; right: -20px;
+    width: 100px; height: 100px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+  }
+  .cat-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,0.12); }
+  .cat-card.dogs { background: linear-gradient(135deg, #FF8C42 0%, #FF5C00 100%); color: #fff; }
+  .cat-card.cats { background: linear-gradient(135deg, #FF9EC4 0%, #FF6B9D 100%); color: #fff; }
+  .cat-card.birds { background: linear-gradient(135deg, #6DD9C4 0%, #00C9A7 100%); color: #fff; }
+  .cat-card.small { background: linear-gradient(135deg, #A8D8EA 0%, #4A90E2 100%); color: #fff; }
+  .cat-emoji { font-size: 48px; margin-bottom: 16px; }
+  .cat-name {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .cat-count { font-size: 13px; opacity: 0.8; }
+  .cat-arrow {
+    margin-top: auto;
+    margin-top: 20px;
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .cat-card:hover .cat-arrow { background: rgba(255,255,255,0.4); transform: translateX(4px); }
+
+  /* PRODUCTS */
+  .products-section { padding: 80px 60px; background: #fff; }
+  .products-header {
+    display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 48px;
+  }
+  .filter-tabs { display: flex; gap: 8px; }
+  .filter-tab {
+    padding: 8px 20px;
+    border-radius: 50px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: none;
+    transition: all 0.2s;
+    color: var(--ink);
+  }
+  .filter-tab.active, .filter-tab:hover {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+  .product-card {
+    background: var(--bg);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    border: 1.5px solid var(--border);
+    position: relative;
+  }
+  .product-card:hover { transform: translateY(-4px); box-shadow: 0 12px 35px rgba(0,0,0,0.1); }
+  .product-img {
+    height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 72px;
+    position: relative;
+    overflow: hidden;
+  }
+  .product-badge {
+    position: absolute;
+    top: 12px; left: 12px;
+    background: var(--orange);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 50px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .product-badge.new { background: var(--mint); }
+  .product-badge.sale { background: var(--pink); }
+  .wishlist-btn {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: none;
+    font-size: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+  }
+  .wishlist-btn:hover { transform: scale(1.15); }
+  .wishlist-btn.active { color: var(--pink); }
+  .product-info { padding: 20px; }
+  .product-pet-tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 6px;
+  }
+  .product-name {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+  }
+  .product-rating { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+  .stars { color: var(--yellow); font-size: 12px; }
+  .rating-count { font-size: 12px; color: #9A8878; }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; }
+  .product-price {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .product-price .original {
+    font-size: 13px;
+    font-weight: 400;
+    color: #9A8878;
+    text-decoration: line-through;
+    margin-left: 6px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .add-btn {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: none;
+    display: flex; align-items: center; gap: 6px;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .add-btn:hover { background: var(--orange); transform: scale(1.05); }
+
+  /* FEATURE BANNER */
+  .feature-banner {
+    margin: 0 60px;
+    background: var(--ink);
+    border-radius: 32px;
+    padding: 70px 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .feature-banner::before {
+    content: '🐾';
+    position: absolute;
+    font-size: 300px;
+    opacity: 0.04;
+    right: -20px;
+    bottom: -60px;
+  }
+  .feature-left { color: #fff; }
+  .feature-tag {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--ink);
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .feature-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(26px, 3vw, 42px);
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    color: #fff;
+  }
+  .feature-title span { color: var(--orange); }
+  .feature-desc {
+    font-size: 15px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.7;
+    margin-bottom: 32px;
+  }
+  .feature-right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .feature-item {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 24px;
+    transition: background 0.2s;
+  }
+  .feature-item:hover { background: rgba(255,255,255,0.1); }
+  .feature-icon { font-size: 28px; margin-bottom: 12px; }
+  .feature-item-title { color: #fff; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+  .feature-item-desc { color: rgba(255,255,255,0.5); font-size: 13px; line-height: 1.5; }
+
+  /* TESTIMONIALS */
+  .testimonials { padding: 100px 60px; }
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 48px;
+  }
+  .review-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .review-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.07); }
+  .review-stars { font-size: 16px; margin-bottom: 14px; }
+  .review-text { font-size: 15px; line-height: 1.65; color: #4A3C30; margin-bottom: 20px; font-style: italic; }
+  .review-author { display: flex; align-items: center; gap: 12px; }
+  .author-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .author-name { font-weight: 600; font-size: 14px; }
+  .author-pet { font-size: 12px; color: #9A8878; margin-top: 2px; }
+
+  /* NEWSLETTER */
+  .newsletter {
+    margin: 0 60px 100px;
+    background: linear-gradient(135deg, #FFD234 0%, #FF5C00 100%);
+    border-radius: 32px;
+    padding: 70px 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 60px;
+  }
+  .nl-left { flex: 1; }
+  .nl-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(24px, 2.5vw, 38px);
+    font-weight: 900;
+    letter-spacing: -1px;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .nl-sub { font-size: 16px; color: rgba(26,16,8,0.7); }
+  .nl-form { display: flex; gap: 12px; flex: 1; max-width: 480px; }
+  .nl-input {
+    flex: 1;
+    padding: 16px 24px;
+    border-radius: 50px;
+    border: none;
+    background: rgba(255,255,255,0.85);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    color: var(--ink);
+  }
+  .nl-input::placeholder { color: rgba(26,16,8,0.45); }
+  .nl-btn {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 16px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: none;
+    white-space: nowrap;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .nl-btn:hover { background: #3A2808; transform: scale(1.03); }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.7);
+    padding: 60px;
+  }
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 48px;
+  }
+  .footer-logo {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 24px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+  .footer-logo span { color: var(--orange); }
+  .footer-desc { font-size: 14px; line-height: 1.7; margin-bottom: 24px; }
+  .social-links { display: flex; gap: 12px; }
+  .social-link {
+    width: 38px; height: 38px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    text-decoration: none;
+    transition: background 0.2s;
+    cursor: none;
+  }
+  .social-link:hover { background: var(--orange); }
+  .footer-col-title { font-family: 'Unbounded', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #fff; margin-bottom: 20px; }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-links a { text-decoration: none; color: rgba(255,255,255,0.6); font-size: 14px; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--orange); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px;
+  }
+
+  /* CART SIDEBAR */
+  .cart-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .cart-overlay.open { opacity: 1; pointer-events: all; }
+  .cart-sidebar {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: 420px;
+    background: var(--bg);
+    z-index: 201;
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .cart-sidebar.open { transform: translateX(0); }
+  .cart-header {
+    padding: 28px 28px 20px;
+    border-bottom: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cart-title { font-family: 'Unbounded', sans-serif; font-size: 18px; font-weight: 700; }
+  .cart-close {
+    background: none; border: none; font-size: 22px; cursor: none; color: var(--ink);
+    transition: transform 0.2s;
+  }
+  .cart-close:hover { transform: rotate(90deg); }
+  .cart-items { flex: 1; overflow-y: auto; padding: 20px 28px; }
+  .cart-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100%; color: #9A8878; text-align: center;
+  }
+  .cart-empty-emoji { font-size: 60px; margin-bottom: 16px; }
+  .cart-empty p { font-size: 16px; font-weight: 500; }
+  .cart-item {
+    display: flex; gap: 16px; align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .cart-item-img {
+    width: 64px; height: 64px;
+    background: #fff;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    border: 1.5px solid var(--border);
+  }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .cart-item-pet { font-size: 12px; color: var(--orange); margin-bottom: 8px; }
+  .cart-item-qty { display: flex; align-items: center; gap: 10px; }
+  .qty-btn {
+    width: 26px; height: 26px;
+    border-radius: 50%; border: 1.5px solid var(--border);
+    background: none; cursor: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600;
+    transition: all 0.15s;
+  }
+  .qty-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .qty-num { font-weight: 600; font-size: 14px; }
+  .cart-item-price { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 15px; }
+  .remove-item {
+    background: none; border: none; cursor: none; color: #9A8878;
+    font-size: 18px; transition: color 0.2s;
+  }
+  .remove-item:hover { color: var(--pink); }
+  .cart-footer {
+    padding: 20px 28px 28px;
+    border-top: 1.5px solid var(--border);
+  }
+  .cart-subtotal {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px;
+  }
+  .subtotal-label { font-size: 14px; color: #9A8878; }
+  .subtotal-price { font-family: 'Unbounded', sans-serif; font-size: 22px; font-weight: 900; }
+  .checkout-btn {
+    width: 100%;
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: none;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .checkout-btn:hover { background: #e05000; transform: scale(1.01); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px; right: 30px;
+    background: var(--ink);
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 500;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes blob {
+    0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+    50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-right { display: none; }
+    .cats-grid { grid-template-columns: repeat(2, 1fr); }
+    .products-grid { grid-template-columns: repeat(2, 1fr); }
+    .section, .products-section { padding: 60px 24px; }
+    .feature-banner, .newsletter { margin: 0 24px 60px; padding: 48px 32px; grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero-left { padding: 60px 24px; }
+    .reviews-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#"><span>PAW</span>PLAY</a>
+  <ul class="nav-links">
+    <li><a href="#categories">Shop</a></li>
+    <li><a href="#products">New Arrivals</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#newsletter">Deals</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="cart-btn" id="openCart">
+      🛒 Cart <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">🐾 New Summer Collection 2026</div>
+    <h1 class="hero-title">
+      Toys That Make<br>
+      <span class="accent">Tails</span> Wag<span class="accent">.</span>
+    </h1>
+    <p class="hero-sub">Premium, safe, and wildly fun toys for every pet. Because happy pets make the happiest homes.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+      <button class="btn-ghost" onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})">Browse Categories</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">200+</div>
+        <div class="stat-label">Unique Toys</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">50K+</div>
+        <div class="stat-label">Happy Pets</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">4.9★</div>
+        <div class="stat-label">Avg Rating</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-blob"></div>
+    <div class="hero-emoji-grid">
+      <div class="emoji-card">🦴</div>
+      <div class="emoji-card">🐱</div>
+      <div class="emoji-card">🎾</div>
+      <div class="emoji-card">🪶</div>
+      <div class="emoji-card">🐾</div>
+      <div class="emoji-card">🐟</div>
+      <div class="emoji-card">🐦</div>
+      <div class="emoji-card">🎀</div>
+      <div class="emoji-card">🐿️</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-inner" id="marqueeInner">
+    <span class="marquee-item">Free Shipping on Orders Over $50 <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">100% Pet-Safe Materials <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">30-Day Happiness Guarantee <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Vet Approved Designs <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">New Arrivals Every Week <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Free Shipping on Orders Over $50 <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">100% Pet-Safe Materials <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">30-Day Happiness Guarantee <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Vet Approved Designs <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">New Arrivals Every Week <span class="marquee-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="section" id="categories">
+  <div class="section-label">Shop by pet</div>
+  <h2 class="section-title">What's Your<br>Furry Friend?</h2>
+  <div class="cats-grid">
+    <div class="cat-card dogs" onclick="filterProducts('dogs')">
+      <div class="cat-emoji">🐕</div>
+      <div class="cat-name">Dogs</div>
+      <div class="cat-count">84 products</div>
+      <div class="cat-arrow">→</div>
+    </div>
+    <div class="cat-card cats" onclick="filterProducts('cats')">
+      <div class="cat-emoji">🐈</div>
+      <div class="cat-name">Cats</div>
+      <div class="cat-count">62 products</div>
+      <div class="cat-arrow">→</div>
+    </div>
+    <div class="cat-card birds" onclick="filterProducts('birds')">
+      <div class="cat-emoji">🦜</div>
+      <div class="cat-name">Birds</div>
+      <div class="cat-count">31 products</div>
+      <div class="cat-arrow">→</div>
+    </div>
+    <div class="cat-card small" onclick="filterProducts('small pets')">
+      <div class="cat-emoji">🐹</div>
+      <div class="cat-name">Small Pets</div>
+      <div class="cat-count">45 products</div>
+      <div class="cat-arrow">→</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products-section" id="products">
+  <div class="products-header">
+    <div>
+      <div class="section-label">Explore</div>
+      <h2 class="section-title">Best Sellers</h2>
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="filterProducts('all', this)">All</button>
+      <button class="filter-tab" onclick="filterProducts('dogs', this)">Dogs</button>
+      <button class="filter-tab" onclick="filterProducts('cats', this)">Cats</button>
+      <button class="filter-tab" onclick="filterProducts('birds', this)">Birds</button>
+      <button class="filter-tab" onclick="filterProducts('small pets', this)">Small Pets</button>
+    </div>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- FEATURE BANNER -->
+<div class="feature-banner">
+  <div class="feature-left">
+    <div class="feature-tag">Why PawPlay?</div>
+    <h2 class="feature-title">Built For<br><span>Real</span> Play.</h2>
+    <p class="feature-desc">Every toy is designed with your pet's instincts in mind — tested by real pets, approved by vets, and built to last longer than a Monday morning.</p>
+    <button class="btn-primary" style="cursor:none">Discover Our Story</button>
+  </div>
+  <div class="feature-right">
+    <div class="feature-item">
+      <div class="feature-icon">🔒</div>
+      <div class="feature-item-title">Non-Toxic Materials</div>
+      <div class="feature-item-desc">Certified safe for chewing, licking, and heavy play sessions.</div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">🧠</div>
+      <div class="feature-item-title">Brain-Boosting Designs</div>
+      <div class="feature-item-desc">Stimulates natural instincts and reduces boredom.</div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">💪</div>
+      <div class="feature-item-title">Durability Tested</div>
+      <div class="feature-item-desc">Withstands even the most enthusiastic chewers.</div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">🔄</div>
+      <div class="feature-item-title">30-Day Returns</div>
+      <div class="feature-item-desc">Not a hit? Return it, no questions asked.</div>
+    </div>
+  </div>
+</div>
+
+<!-- REVIEWS -->
+<section class="testimonials" id="reviews">
+  <div class="section-label">Testimonials</div>
+  <h2 class="section-title">Pets (and Owners)<br>Absolutely Love It</h2>
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="review-stars">⭐⭐⭐⭐⭐</div>
+      <p class="review-text">"My golden retriever Max has destroyed every toy we've bought him — until this one. Three months in and it's still his favourite fetch companion."</p>
+      <div class="review-author">
+        <div class="author-avatar" style="background:#FFD234">🐕</div>
+        <div>
+          <div class="author-name">Sarah K.</div>
+          <div class="author-pet">Dog Parent • Verified Buyer</div>
+        </div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">⭐⭐⭐⭐⭐</div>
+      <p class="review-text">"Luna went absolutely crazy for the feather wand. She's 8 years old and hasn't been this playful since she was a kitten. Worth every penny!"</p>
+      <div class="review-author">
+        <div class="author-avatar" style="background:#FF9EC4">🐈</div>
+        <div>
+          <div class="author-name">James T.</div>
+          <div class="author-pet">Cat Parent • Verified Buyer</div>
+        </div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">⭐⭐⭐⭐⭐</div>
+      <p class="review-text">"Ordered the hamster tunnel maze and my little guy Peanut figured it out in 10 minutes. He runs through it non-stop. Quality is fantastic too."</p>
+      <div class="review-author">
+        <div class="author-avatar" style="background:#A8D8EA">🐹</div>
+        <div>
+          <div class="author-name">Mia R.</div>
+          <div class="author-pet">Small Pet Parent • Verified Buyer</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<div class="newsletter" id="newsletter">
+  <div class="nl-left">
+    <h2 class="nl-title">Get 15% Off<br>Your First Order</h2>
+    <p class="nl-sub">Join 50,000+ pet parents. New arrivals, exclusive deals, and tail-wagging tips.</p>
+  </div>
+  <div class="nl-form">
+    <input class="nl-input" type="email" placeholder="your@email.com" id="nlEmail">
+    <button class="nl-btn" onclick="subscribeNewsletter()">Subscribe</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo"><span>PAW</span>PLAY</div>
+      <p class="footer-desc">Premium pet toys that bring joy to every wag, purr, chirp, and squeak. Because every pet deserves to play.</p>
+      <div class="social-links">
+        <a class="social-link" href="#">🐦</a>
+        <a class="social-link" href="#">📸</a>
+        <a class="social-link" href="#">👍</a>
+        <a class="social-link" href="#">▶️</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Shop</div>
+      <ul class="footer-links">
+        <li><a href="#">Dog Toys</a></li>
+        <li><a href="#">Cat Toys</a></li>
+        <li><a href="#">Bird Toys</a></li>
+        <li><a href="#">Small Pet Toys</a></li>
+        <li><a href="#">New Arrivals</a></li>
+        <li><a href="#">Sale</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Help</div>
+      <ul class="footer-links">
+        <li><a href="#">Shipping Info</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Size Guide</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Contact Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-links">
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Affiliates</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 PawPlay. All rights reserved.</span>
+    <span>Privacy Policy · Terms of Service · Cookie Settings</span>
+  </div>
+</footer>
+
+<!-- CART SIDEBAR -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <div class="cart-title">Your Cart 🛒</div>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">
+      <div class="cart-empty-emoji">🐾</div>
+      <p>Your cart is empty.<br>Add some toys!</p>
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-subtotal">
+      <span class="subtotal-label">Subtotal</span>
+      <span class="subtotal-price" id="cartTotal">$0.00</span>
+    </div>
+    <button class="checkout-btn" onclick="showToast('🎉 Checkout coming soon!')">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('button, a, [onclick]').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+  });
+
+  // Products data
+  const products = [
+    { id: 1, name: "PowerChew Rope Tug", pet: "dogs", emoji: "🦴", price: 18.99, originalPrice: null, rating: 4.8, reviews: 234, badge: "bestseller" },
+    { id: 2, name: "FeatherDance Wand", pet: "cats", emoji: "🪶", price: 14.99, originalPrice: 22.99, rating: 4.9, reviews: 189, badge: "sale" },
+    { id: 3, name: "Squeaky Plush Dino", pet: "dogs", emoji: "🦕", price: 12.99, originalPrice: null, rating: 4.7, reviews: 312, badge: "new" },
+    { id: 4, name: "Laser Pointer Orb", pet: "cats", emoji: "🔴", price: 9.99, originalPrice: null, rating: 4.6, reviews: 421, badge: null },
+    { id: 5, name: "Foraging Bell Toy", pet: "birds", emoji: "🔔", price: 11.99, originalPrice: null, rating: 4.8, reviews: 98, badge: "new" },
+    { id: 6, name: "Tunnel Maze Set", pet: "small pets", emoji: "🌀", price: 24.99, originalPrice: 34.99, rating: 4.9, reviews: 67, badge: "sale" },
+    { id: 7, name: "Flirt Pole Chaser", pet: "dogs", emoji: "🎾", price: 21.99, originalPrice: null, rating: 4.7, reviews: 156, badge: null },
+    { id: 8, name: "Crinkle Fish Toy", pet: "cats", emoji: "🐟", price: 8.99, originalPrice: null, rating: 4.5, reviews: 278, badge: "bestseller" },
+  ];
+
+  // BG colors per pet
+  const petColors = {
+    dogs: 'linear-gradient(135deg,#FFE8D0,#FFD0A0)',
+    cats: 'linear-gradient(135deg,#FFE0EE,#FFCCE0)',
+    birds: 'linear-gradient(135deg,#D0F5EE,#B0EDE2)',
+    'small pets': 'linear-gradient(135deg,#D0E8FF,#B8D8FF)',
+  };
+
+  let cart = [];
+  let activeFilter = 'all';
+
+  function renderProducts(filter = 'all') {
+    const grid = document.getElementById('productsGrid');
+    const filtered = filter === 'all' ? products : products.filter(p => p.pet === filter);
+    grid.innerHTML = filtered.map(p => `
+      <div class="product-card" data-id="${p.id}">
+        <div class="product-img" style="background:${petColors[p.pet]}">
+          ${p.badge ? `<div class="product-badge ${p.badge === 'new' ? 'new' : p.badge === 'sale' ? 'sale' : ''}">${p.badge}</div>` : ''}
+          <button class="wishlist-btn" id="wish-${p.id}" onclick="toggleWish(${p.id}, event)">🤍</button>
+          ${p.emoji}
+        </div>
+        <div class="product-info">
+          <div class="product-pet-tag">For ${p.pet}</div>
+          <div class="product-name">${p.name}</div>
+          <div class="product-rating">
+            <span class="stars">${'★'.repeat(Math.floor(p.rating))}${'☆'.repeat(5 - Math.floor(p.rating))}</span>
+            <span class="rating-count">${p.rating} (${p.reviews})</span>
+          </div>
+          <div class="product-footer">
+            <div class="product-price">
+              $${p.price.toFixed(2)}
+              ${p.originalPrice ? `<span class="original">$${p.originalPrice.toFixed(2)}</span>` : ''}
+            </div>
+            <button class="add-btn" onclick="addToCart(${p.id})">+ Add</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    // Re-attach cursor hover
+    document.querySelectorAll('button, .product-card').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+    });
+  }
+
+  function filterProducts(filter, btn) {
+    activeFilter = filter;
+    if (btn) {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    const section = document.getElementById('products');
+    if (section) section.scrollIntoView({ behavior: 'smooth' });
+    renderProducts(filter);
+  }
+
+  function toggleWish(id, e) {
+    e.stopPropagation();
+    const btn = document.getElementById('wish-' + id);
+    if (btn.classList.contains('active')) {
+      btn.classList.remove('active');
+      btn.textContent = '🤍';
+      showToast('💔 Removed from wishlist');
+    } else {
+      btn.classList.add('active');
+      btn.textContent = '❤️';
+      showToast('❤️ Added to wishlist!');
+    }
+  }
+
+  function addToCart(id) {
+    const product = products.find(p => p.id === id);
+    const existing = cart.find(i => i.id === id);
+    if (existing) { existing.qty++; }
+    else { cart.push({ ...product, qty: 1 }); }
+    updateCart();
+    showToast(`🛒 ${product.name} added to cart!`);
+    openCart();
+  }
+
+  function updateCart() {
+    document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + i.qty, 0);
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    document.getElementById('cartTotal').textContent = '$' + total.toFixed(2);
+    const cartItems = document.getElementById('cartItems');
+    const footer = document.getElementById('cartFooter');
+    if (cart.length === 0) {
+      cartItems.innerHTML = `<div class="cart-empty"><div class="cart-empty-emoji">🐾</div><p>Your cart is empty.<br>Add some toys!</p></div>`;
+      footer.style.display = 'none';
+    } else {
+      footer.style.display = 'block';
+      cartItems.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div class="cart-item-img">${item.emoji}</div>
+          <div class="cart-item-info">
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-pet">For ${item.pet}</div>
+            <div class="cart-item-qty">
+              <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
+              <span class="qty-num">${item.qty}</span>
+              <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+            </div>
+          </div>
+          <div>
+            <div class="cart-item-price">$${(item.price * item.qty).toFixed(2)}</div>
+            <button class="remove-item" onclick="removeItem(${item.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  function changeQty(id, delta) {
+    const item = cart.find(i => i.id === id);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) { cart = cart.filter(i => i.id !== id); }
+    updateCart();
+  }
+
+  function removeItem(id) {
+    cart = cart.filter(i => i.id !== id);
+    updateCart();
+    showToast('🗑️ Item removed');
+  }
+
+  function openCart() {
+    document.getElementById('cartOverlay').classList.add('open');
+    document.getElementById('cartSidebar').classList.add('open');
+  }
+
+  function closeCart() {
+    document.getElementById('cartOverlay').classList.remove('open');
+    document.getElementById('cartSidebar').classList.remove('open');
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+  }
+
+  function subscribeNewsletter() {
+    const email = document.getElementById('nlEmail').value;
+    if (!email || !email.includes('@')) { showToast('⚠️ Please enter a valid email'); return; }
+    document.getElementById('nlEmail').value = '';
+    showToast('🎉 You\'re in! 15% off code sent to your email.');
+  }
+
+  // Init
+  renderProducts();
+</script>
+</body>
+</html>
